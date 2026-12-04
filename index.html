@@ -5,40 +5,526 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>アスカとじゃんけん！</title>
 <style>
-body{font-family:sans-serif;background:linear-gradient(135deg,#ff7070,#ffb0b0);text-align:center;color:white;padding:30px}
-.container{max-width:700px;margin:auto}.card{background:rgba(255,255,255,0.15);padding:20px;border-radius:15px;margin:20px 0}
-button{font-size:1.1em;padding:12px 24px;margin:8px;border:none;border-radius:12px;cursor:pointer;background:white;color:#d60000;font-weight:bold}
-input{padding:10px;font-size:1em;border-radius:8px;border:none;width:220px}
-.result{margin-top:20px;font-size:1.3em}.score{margin-top:15px;font-size:1.1em}
+body {
+  font-family: sans-serif;
+  background: linear-gradient(135deg, #ff7070, #ffb0b0);
+  text-align: center;
+  color: white;
+  padding: 30px;
+}
+.container {
+  max-width: 720px;
+  margin: auto;
+}
+.card {
+  background: rgba(255, 255, 255, 0.15);
+  padding: 20px;
+  border-radius: 15px;
+  margin: 20px 0;
+}
+button {
+  font-size: 1.1em;
+  padding: 12px 24px;
+  margin: 8px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: white;
+  color: #d60000;
+  font-weight: bold;
+  transition: transform 0.1s, opacity 0.2s;
+}
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+input {
+  padding: 10px;
+  font-size: 1em;
+  border-radius: 8px;
+  border: none;
+  width: 220px;
+}
+.mode-select {
+  margin: 18px 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  background: rgba(255, 255, 255, 0.25);
+  padding: 12px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.2s;
+}
+.mode-label input {
+  width: auto;
+  margin: 0;
+}
+.clear-tag {
+  background: #ffd700;
+  color: #800000;
+  font-size: 0.78em;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: bold;
+  display: none;
+}
+.clear-tag.cleared {
+  display: inline-block;
+}
+.result {
+  margin-top: 20px;
+  font-size: 1.3em;
+}
+.score {
+  margin-top: 15px;
+  font-size: 1.15em;
+  font-weight: bold;
+}
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85em;
+  background: #d60000;
+  color: white;
+  margin-bottom: 10px;
+}
+.final-banner {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 1.25em;
+  font-weight: bold;
+}
 </style>
 </head>
 <body>
 <div class="container">
-<div id="nameSetup" class="card">
-<h1>❤ アスカとじゃんけん ❤</h1>
-<p>名前を入力しなさいよ。べ、別に興味があるわけじゃないんだからね！</p>
-<input type="text" id="playerNameInput" placeholder="名前を入力"><br><br>
-<button onclick="startGame()">ゲーム開始</button>
+  <!-- 名前＆難易度設定画面 -->
+  <div id="nameSetup" class="card">
+    <h1>❤ アスカとじゃんけん ❤</h1>
+    <p id="setupMessage">名前を入力しなさいよ。べ、別に興味があるわけじゃないんだからね！（10勝先取）</p>
+    <input type="text" id="playerNameInput" placeholder="名前を入力"><br>
+    
+    <div class="mode-select">
+      <label class="mode-label" id="normalLabel">
+        <input type="radio" name="difficulty" value="normal" checked>
+        <span>ノーマル</span>
+        <span id="normalClearTag" class="clear-tag">👑 クリア済み</span>
+      </label>
+      <label class="mode-label" id="hardLabel">
+        <input type="radio" name="difficulty" value="hard">
+        <span>ハード</span>
+        <span id="hardClearTag" class="clear-tag">👑 クリア済み</span>
+      </label>
+      <label class="mode-label" id="veryHardLabel" style="display:none;">
+        <input type="radio" name="difficulty" value="very_hard" id="veryHardRadio">
+        <span>ベリーハード</span>
+        <span id="veryHardClearTag" class="clear-tag">👑 クリア済み</span>
+      </label>
+    </div>
+
+    <button onclick="startGame()">ゲーム開始</button>
+  </div>
+
+  <!-- ゲーム画面 -->
+  <div id="gameArea" style="display:none;">
+    <h1>❤ アスカとじゃんけん ❤</h1>
+    <div id="modeBadge" class="badge">モード：ノーマル（10勝先取）</div>
+    <div class="card" id="asukaText">なによ。あたしに勝てると思ってるの？</div>
+    
+    <div>
+      <button class="hand-btn" onclick="play('グー')">✊ グー</button>
+      <button class="hand-btn" onclick="play('チョキ')">✌ チョキ</button>
+      <button class="hand-btn" onclick="play('パー')">🖐 パー</button>
+    </div>
+
+    <div class="result" id="result"></div>
+    <div class="score" id="scoreBoard"></div>
+
+    <div id="retryArea" style="display:none; margin-top: 15px;">
+      <button onclick="restartCurrentMode()">もう一度遊ぶ</button>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <button onclick="backToDifficultySelect()" style="font-size: 0.9em; padding: 8px 16px;">難易度選択に戻る</button>
+    </div>
+  </div>
 </div>
-<div id="gameArea" style="display:none;">
-<h1>❤ アスカとじゃんけん ❤</h1>
-<div class="card" id="asukaText">なによ。あたしに勝てると思ってるの？</div>
-<div>
-<button onclick="play('グー')">✊ グー</button>
-<button onclick="play('チョキ')">✌ チョキ</button>
-<button onclick="play('パー')">🖐 パー</button>
-</div>
-<div class="result" id="result"></div>
-<div class="score" id="scoreBoard"></div>
-</div>
-</div>
+
 <script>
-let playerName='プレイヤー';let playerScore=0;let cpuScore=0;
-const hands=['グー','チョキ','パー'];
-const winLines=['ふんっ！なかなかやるじゃない。','ちょっと油断しただけなんだから。','べ、別に悔しくなんかないわ！'];
-const loseLines=['あはは！あたしの勝ちね♪','エースパイロットに勝とうなんて100年早いわ。','残念でした～♪'];
-const drawLines=['あいこね。','もう一回勝負よ！','なかなか決着つかないわね。'];
-function startGame(){const input=document.getElementById('playerNameInput').value.trim();if(input!==''){playerName=input;}document.getElementById('nameSetup').style.display='none';document.getElementById('gameArea').style.display='block';document.getElementById('asukaText').textContent=`ふーん、${playerName}っていうのね。負けても泣くんじゃないわよ！`;updateScoreBoard();}
-function updateScoreBoard(){document.getElementById('scoreBoard').innerHTML=`${playerName}：${playerScore}勝<br>アスカ：${cpuScore}勝`;}
-function play(player){const cpu=hands[Math.floor(Math.random()*3)];let comment='',resultText='';if(player===cpu){resultText='🤝 あいこ';comment=drawLines[Math.floor(Math.random()*drawLines.length)];}else if((player==='グー'&&cpu==='チョキ')||(player==='チョキ'&&cpu==='パー')||(player==='パー'&&cpu==='グー')){playerScore++;resultText=`🎉 ${playerName}の勝ち！`;comment=winLines[Math.floor(Math.random()*winLines.length)];}else{cpuScore++;resultText='😎 アスカの勝ち！';comment=loseLines[Math.floor(Math.random()*loseLines.length)];}document.getElementById('result').innerHTML=`${playerName}：${player}<br>アスカ：${cpu}<br><br><b>${resultText}</b>`;document.getElementById('asukaText').textContent=comment;updateScoreBoard();}
-</script></body></html>
+const TARGET_WINS = 10; // 10勝先取
+let playerName = 'プレイヤー';
+let playerScore = 0;
+let cpuScore = 0;
+let difficulty = 'normal'; // 'normal' | 'hard' | 'very_hard'
+let isGameOver = false;
+
+// クリア状態の管理（localStorageから読み込み）
+const clearedModes = {
+  normal: localStorage.getItem('asuka_janken_clear_normal') === 'true',
+  hard: localStorage.getItem('asuka_janken_clear_hard') === 'true',
+  very_hard: localStorage.getItem('asuka_janken_clear_very_hard') === 'true'
+};
+
+// プレイヤーが出した手の履歴を記録
+const playerHistory = {
+  'グー': 0,
+  'チョキ': 0,
+  'パー': 0
+};
+
+const hands = ['グー', 'チョキ', 'パー'];
+
+// セリフ集
+const winLines = [
+  'ふんっ！なかなかやるじゃない。',
+  'ちょっと油断しただけなんだから。',
+  'べ、別に悔しくなんかないわ！'
+];
+const loseLines = [
+  'あはは！あたしの勝ちね♪',
+  'エースパイロットに勝とうなんて100年早いわ。',
+  '残念でした～♪'
+];
+const hardLoseLines = [
+  'フン、少し本気を出しただけよ！',
+  'まだまだ甘いわね！'
+];
+const veryHardLoseLines = [
+  'これが本気のあたしよ！1ミリも隙はないわ！',
+  'ベリーハードを舐めないでちょうだい！完璧な読みでしょ？'
+];
+// 特殊効果（クセ潰し）発動時の専用セリフ
+const habitReadLines = [
+  'またそれ！？あんたのクセなんて完全に見切ったわ！',
+  '同じ手ばっかりでバカじゃないの？お見通しよ！',
+  '単調なのよ！その手はもう通用しないって言ってるでしょ！'
+];
+const drawLines = [
+  'あいこね。',
+  'もう一回勝負よ！',
+  'なかなか決着つかないわね。'
+];
+
+// 画面読み込み時に解放＆クリア状態を反映
+updateDifficultyMenuUI();
+
+function updateDifficultyMenuUI() {
+  const normalTag = document.getElementById('normalClearTag');
+  const hardTag = document.getElementById('hardClearTag');
+  const veryHardTag = document.getElementById('veryHardClearTag');
+  const veryHardRadio = document.getElementById('veryHardRadio');
+  const veryHardLabel = document.getElementById('veryHardLabel');
+  const setupMsg = document.getElementById('setupMessage');
+
+  normalTag.classList.toggle('cleared', clearedModes.normal);
+  hardTag.classList.toggle('cleared', clearedModes.hard);
+  veryHardTag.classList.toggle('cleared', clearedModes.very_hard);
+
+  const isVeryHardUnlocked = clearedModes.hard;
+  veryHardLabel.style.display = isVeryHardUnlocked ? 'flex' : 'none';
+
+  // 未解放時はベリーハードが選択されないようノーマルへ戻す
+  if (!isVeryHardUnlocked && veryHardRadio.checked) {
+    document.querySelector('input[name="difficulty"][value="normal"]').checked = true;
+  }
+
+  if (clearedModes.normal && clearedModes.hard && clearedModes.very_hard) {
+    setupMsg.textContent = '全難易度コンプリート！？あんた、ほんとに何者なのよ…！';
+  } else if (isVeryHardUnlocked) {
+    setupMsg.textContent = '新しい難易度「ベリーハード」が現れたわよ！勝率60%の本気、味わってみなさい！';
+  } else if (clearedModes.normal) {
+    setupMsg.textContent = 'ノーマルクリアね！次はハードに挑戦しなさいよね！（10勝先取）';
+  } else {
+    setupMsg.textContent = '名前を入力しなさいよ。べ、別に興味があるわけじゃないんだからね！（10勝先取）';
+  }
+}
+
+// 指定した手に勝つ手を返す関数
+function getWinningHand(targetHand) {
+  if (targetHand === 'グー') return 'パー';
+  if (targetHand === 'チョキ') return 'グー';
+  if (targetHand === 'パー') return 'チョキ';
+}
+
+// 指定した手に負ける手を返す関数
+function getLosingHand(targetHand) {
+  if (targetHand === 'グー') return 'チョキ';
+  if (targetHand === 'チョキ') return 'パー';
+  if (targetHand === 'パー') return 'グー';
+}
+
+// 現在プレイヤーに「クセ（偏り）」があるか判定し、該当する手を返す（なければ null）
+function getHabitTargetHand() {
+  const counts = Object.values(playerHistory);
+  const maxCount = Math.max(...counts);
+  const minCount = Math.min(...counts);
+
+  if (maxCount - minCount >= 2) {
+    const topHands = hands.filter(h => playerHistory[h] === maxCount);
+    if (topHands.length === 1) {
+      return topHands[0];
+    }
+  }
+  return null;
+}
+
+// アスカの手を決定するAIロジック
+function decideAsukaHand(currentPlayerHand) {
+  if (difficulty === 'normal') {
+    return {
+      hand: hands[Math.floor(Math.random() * 3)],
+      isHabitPunished: false
+    };
+  }
+
+  // ハード：アスカ勝ち 40% / あいこ 30% / 負け 30%
+  // ベリーハード：アスカ勝ち 60% / あいこ 20% / 負け 20%
+  const winRate = (difficulty === 'very_hard') ? 0.60 : 0.40;
+  const drawRate = (difficulty === 'very_hard') ? 0.20 : 0.30;
+
+  let chosenHand;
+  let isAlreadyWinning = false;
+  const rand = Math.random();
+
+  if (rand < winRate) {
+    chosenHand = getWinningHand(currentPlayerHand);
+    isAlreadyWinning = true;
+  } else if (rand < winRate + drawRate) {
+    chosenHand = currentPlayerHand;
+  } else {
+    chosenHand = getLosingHand(currentPlayerHand);
+  }
+
+  // 特殊効果「クセ潰し」の判定
+  const habitTarget = getHabitTargetHand();
+  if (habitTarget !== null && currentPlayerHand === habitTarget && !isAlreadyWinning) {
+    return {
+      hand: getWinningHand(currentPlayerHand),
+      isHabitPunished: true
+    };
+  }
+
+  return {
+    hand: chosenHand,
+    isHabitPunished: false
+  };
+}
+
+function setHandButtonsDisabled(disabled) {
+  const buttons = document.querySelectorAll('.hand-btn');
+  buttons.forEach(btn => {
+    btn.disabled = disabled;
+  });
+}
+
+function resetMatchState() {
+  playerScore = 0;
+  cpuScore = 0;
+  isGameOver = false;
+  playerHistory['グー'] = 0;
+  playerHistory['チョキ'] = 0;
+  playerHistory['パー'] = 0;
+  document.getElementById('result').textContent = '';
+  document.getElementById('retryArea').style.display = 'none';
+  setHandButtonsDisabled(false);
+}
+
+function getModeLabelText(mode) {
+  if (mode === 'very_hard') return 'ベリーハード';
+  if (mode === 'hard') return 'ハード';
+  return 'ノーマル';
+}
+
+function startGame() {
+  const input = document.getElementById('playerNameInput').value.trim();
+  if (input !== '') {
+    playerName = input;
+  }
+
+  const selectedRadio = document.querySelector('input[name="difficulty"]:checked');
+  let selectedMode = selectedRadio ? selectedRadio.value : 'normal';
+
+  if (selectedMode === 'very_hard' && !clearedModes.hard) {
+    selectedMode = 'normal';
+  }
+
+  difficulty = selectedMode;
+  resetMatchState();
+
+  document.getElementById('nameSetup').style.display = 'none';
+  document.getElementById('gameArea').style.display = 'block';
+
+  updateModeDisplay();
+
+  let startComment = `ふーん、${playerName}っていうのね。先に10勝したほうが勝ちよ！`;
+  if (difficulty === 'very_hard') {
+    startComment = `ふーん、${playerName}っていうのね。ベリーハードに挑むなんていい度胸じゃない！容赦しないわよ！`;
+  } else if (difficulty === 'hard') {
+    startComment = `ふーん、${playerName}っていうのね。10本先取よ、負けても泣くんじゃないわよ！`;
+  }
+
+  document.getElementById('asukaText').textContent = startComment;
+  updateScoreBoard();
+}
+
+function restartCurrentMode() {
+  resetMatchState();
+  const restartComment = difficulty === 'very_hard'
+    ? '何度来ても結果は同じよ！さあ、かかってきなさい！'
+    : 'もう一回勝負ね！今度こそ負けないんだから！';
+  document.getElementById('asukaText').textContent = restartComment;
+  updateScoreBoard();
+}
+
+function backToDifficultySelect() {
+  resetMatchState();
+  updateDifficultyMenuUI();
+
+  const targetRadio = document.querySelector(`input[name="difficulty"][value="${difficulty}"]`);
+  if (targetRadio && targetRadio.closest('label').style.display !== 'none') {
+    targetRadio.checked = true;
+  }
+
+  document.getElementById('gameArea').style.display = 'none';
+  document.getElementById('nameSetup').style.display = 'block';
+}
+
+function updateModeDisplay() {
+  const badge = document.getElementById('modeBadge');
+  badge.textContent = `モード：${getModeLabelText(difficulty)}（10勝先取）`;
+  if (difficulty === 'very_hard') {
+    badge.style.background = '#4a0000';
+  } else if (difficulty === 'hard') {
+    badge.style.background = '#800000';
+  } else {
+    badge.style.background = '#d60000';
+  }
+}
+
+function updateScoreBoard() {
+  const scoreBoard = document.getElementById('scoreBoard');
+  scoreBoard.textContent = '';
+
+  const pLine = document.createTextNode(`${playerName}：${playerScore} / ${TARGET_WINS}勝`);
+  const br = document.createElement('br');
+  const cLine = document.createTextNode(`アスカ：${cpuScore} / ${TARGET_WINS}勝`);
+
+  scoreBoard.appendChild(pLine);
+  scoreBoard.appendChild(br);
+  scoreBoard.appendChild(cLine);
+}
+
+function play(player) {
+  if (isGameOver) return;
+
+  const decision = decideAsukaHand(player);
+  const cpu = decision.hand;
+
+  playerHistory[player]++;
+
+  let comment = '';
+  let resultText = '';
+
+  if (player === cpu) {
+    resultText = '🤝 あいこ';
+    comment = drawLines[Math.floor(Math.random() * drawLines.length)];
+  } else if (
+    (player === 'グー' && cpu === 'チョキ') ||
+    (player === 'チョキ' && cpu === 'パー') ||
+    (player === 'パー' && cpu === 'グー')
+  ) {
+    playerScore++;
+    resultText = `🎉 ${playerName}の勝ち！`;
+    comment = winLines[Math.floor(Math.random() * winLines.length)];
+  } else {
+    cpuScore++;
+    resultText = '😎 アスカの勝ち！';
+    if (decision.isHabitPunished) {
+      comment = habitReadLines[Math.floor(Math.random() * habitReadLines.length)];
+    } else if (difficulty === 'very_hard') {
+      const pool = loseLines.concat(veryHardLoseLines);
+      comment = pool[Math.floor(Math.random() * pool.length)];
+    } else if (difficulty === 'hard') {
+      const pool = loseLines.concat(hardLoseLines);
+      comment = pool[Math.floor(Math.random() * pool.length)];
+    } else {
+      comment = loseLines[Math.floor(Math.random() * loseLines.length)];
+    }
+  }
+
+  const resultDiv = document.getElementById('result');
+  resultDiv.textContent = '';
+
+  resultDiv.appendChild(document.createTextNode(`${playerName}：${player}`));
+  resultDiv.appendChild(document.createElement('br'));
+  resultDiv.appendChild(document.createTextNode(`アスカ：${cpu}`));
+  resultDiv.appendChild(document.createElement('br'));
+  resultDiv.appendChild(document.createElement('br'));
+
+  const boldResult = document.createElement('b');
+  boldResult.textContent = resultText;
+  resultDiv.appendChild(boldResult);
+
+  // 10勝到達判定
+  if (playerScore >= TARGET_WINS) {
+    isGameOver = true;
+    setHandButtonsDisabled(true);
+    document.getElementById('retryArea').style.display = 'block';
+
+    const unlockedVeryHardNow = (difficulty === 'hard' && !clearedModes.very_hard);
+    clearedModes[difficulty] = true;
+    localStorage.setItem(`asuka_janken_clear_${difficulty}`, 'true');
+
+    const banner = document.createElement('div');
+    banner.className = 'final-banner';
+    banner.textContent = `🏆 ${getModeLabelText(difficulty)}モードをクリアしました！` + (unlockedVeryHardNow ? '（新難易度が出現！）' : '');
+    resultDiv.appendChild(banner);
+
+    if (difficulty === 'very_hard') {
+      comment = `ば、馬鹿な…勝率60%のあたしが10本先取で負けるなんて…！あんた、本当にすごいわよ、${playerName}！`;
+    } else if (difficulty === 'hard') {
+      comment = `くっ…ハードをクリアするなんてやるじゃない！よし、次のステージを見せてあげるわ！`;
+    } else {
+      comment = `ちぇっ、10勝先取なんてまぐれよ！次はハードに挑戦しなさいよね！`;
+    }
+
+  } else if (cpuScore >= TARGET_WINS) {
+    isGameOver = true;
+    setHandButtonsDisabled(true);
+    document.getElementById('retryArea').style.display = 'block';
+
+    const banner = document.createElement('div');
+    banner.className = 'final-banner';
+    banner.textContent = '💀 敗北…アスカが先に10勝しました！';
+    resultDiv.appendChild(banner);
+
+    if (difficulty === 'very_hard') {
+      comment = 'あはははっ！これがベリーハードの実力よ！出直していらっしゃい！';
+    } else if (difficulty === 'hard') {
+      comment = 'ふふん、まだまだね！しっかり考えてから再戦しなさい！';
+    } else {
+      comment = '10勝達成♪ やっぱりあたしの勝ちね！悔しかったらもう一回やる？';
+    }
+  }
+
+  document.getElementById('asukaText').textContent = comment;
+  updateScoreBoard();
+}
+</script>
+</body>
+</html>
